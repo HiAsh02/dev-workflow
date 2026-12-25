@@ -26,7 +26,7 @@ Enable accurate, non-duplicative session resumption and cross-agent handoff grou
 
 ## Inputs
 
-- Existing `.dev-workflow/tasks/<task-id>/run-state.json`, `worklog.md`, and `spec.md` (if present).
+- Existing `.dev-workflow/tasks/<task-id>/run-state.json`, `worklog.md`, and `spec.md` (if present), **or** a standalone `HANDOFF.md` snapshot (see [handoff-template.md](./references/handoff-template.md)).
 - Live read-only Git state (`git status`, `git rev-parse HEAD`, `git diff`).
 - Current user instruction and current-turn authorization tier.
 
@@ -34,8 +34,11 @@ Enable accurate, non-duplicative session resumption and cross-agent handoff grou
 
 - Works cleanly across any agent without scanning unrelated projects or private session histories.
 - Validates `run-state.json` strictly and treats filesystem + Git ground truth as higher authority than chat notes.
+- Supports a zero-dependency cross-platform snapshot helper ([handoff-snapshot.mjs](./scripts/handoff-snapshot.mjs), Node.js >= 22) for repositories without `.dev-workflow/tasks/` ledgers.
 
 ## Procedure
+
+### Mode A — Task Ledger Mode (`.dev-workflow/tasks/<task-id>/`)
 
 1. **Locate and validate ledger**:
    - Read `.dev-workflow/tasks/<task-id>/run-state.json` and `worklog.md` if present.
@@ -50,26 +53,45 @@ Enable accurate, non-duplicative session resumption and cross-agent handoff grou
 5. **Determine next safe action**: Select the earliest incomplete/unblocked step (or re-verify stale checks) and produce a concise handoff/resume summary.
 6. **Persist checkpoint atomically (when authorized to write)**: Update `worklog.md` and `run-state.json` via atomic rename without overwriting unrelated user work.
 
+### Mode B — Standalone Snapshot Mode (`HANDOFF.md`)
+
+Use when a repository has no `.dev-workflow/tasks/` ledger or when handing off cleanly across windows/agents:
+
+1. **Sender (create snapshot)**:
+   - Allocate a collision-free path via `node <skill-dir>/scripts/handoff-snapshot.mjs allocate-path --dir <handoffs-dir> --topic <slug>` (uses no symlinks; works cleanly on Windows and POSIX).
+   - Capture live repo/file ownership via `node <skill-dir>/scripts/handoff-snapshot.mjs snapshot --repo <repo> [--writable <abs-file> ...]`.
+   - Write the handoff file using [handoff-template.md](./references/handoff-template.md): explicit mode (`full-takeover | delegated-slice | readonly-diagnosis`), `write_authorized: yes|no`, stop-write declaration, settled decisions & excluded dead-ends (with failure evidence), embedded `<!-- handoff-snapshot:v1 -->` block, single `next_action`, required checks, and a <= 12-line cold-start prompt.
+2. **Receiver (verify before first edit)**:
+   - Read the exact explicit handoff path given by the user; if it does not exist, fail closed and report the missing file (never silently fall back to an older file).
+   - Run `node <skill-dir>/scripts/handoff-snapshot.mjs verify <handoff-path>` before making any edit:
+     - `INVALID` (exit `2`) or unclear authorization -> freeze all writes and report.
+     - Repository branch/`HEAD` drift -> freeze that entire repository.
+     - Single file SHA-256 drift or `non-existent` file appearing -> freeze only that file and dependent actions.
+     - Any newly discovered undeclared dirty files -> add them to the strict avoid list.
+   - Respect settled decisions and dead-ends; never infer `LOCAL_COMMIT`, `REMOTE_WRITE`, or `DESTRUCTIVE` permission from a handoff file.
+
 ## Outputs
 
 A concise Handoff / Resume Summary containing:
-- `task_id`, `mode`, and reconciled `status`
-- Verified `HEAD` SHA & dirty-worktree summary
-- Completed steps with verified evidence vs. stale/unverified steps
+- `task_id` (or handoff path + mode), `mode`, and reconciled `status`
+- Verified `HEAD` SHA, dirty-worktree summary, and undeclared dirty files to avoid
+- Completed steps with verified evidence vs. stale/unverified steps (plus settled decisions and excluded dead-ends in snapshot mode)
 - Active blockers and current-turn authorization boundaries
-- Next single safe step and minimal resume prompt
+- Next single safe step and minimal <= 12-line cold-start/resume prompt
 
 ## Failure and fallback
 
-- If no `.dev-workflow/tasks/` ledger exists, reconstruct current state strictly from `git status`, `git log -n 5`, and existing files, clearly noting no prior task ledger was found.
+- If neither a `.dev-workflow/tasks/` ledger nor a `HANDOFF.md` snapshot exists, reconstruct current state strictly from `git status`, `git log -n 5`, and existing files, clearly noting no prior task ledger was found.
+- If the user explicitly supplies a single local log file path for crash recovery, perform bounded tail reads only and redact credentials before summarizing.
 
 ## Authorization
 
-- Inspecting task state and Git status is **READ-ONLY**.
-- Updating `.dev-workflow/tasks/<task-id>/` requires `LOCAL_EDIT` authorization in the project workspace.
+- Inspecting task state, running `handoff-snapshot.mjs snapshot|verify`, and checking Git status are **READ-ONLY**.
+- Updating `.dev-workflow/tasks/<task-id>/` or writing a `HANDOFF.md` snapshot requires `LOCAL_EDIT` authorization in the target directory.
 - Never scan other repositories or user home session transcripts outside the current project.
 
 ## Verification
 
 - Confirm any step retained as `done` has existing disk artifacts and matches current `HEAD` (or was re-verified after resume).
 - Confirm corrupt `run-state.json` was not silently overwritten.
+- In snapshot mode, confirm `verify` returned exit `0` for all writable targets before editing (or froze drifted targets cleanly).

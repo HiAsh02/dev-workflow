@@ -11,13 +11,17 @@
 
 ## 2. Standards Axis (Correctness, Security, Maintainability)
 
-- <Observations on error handling, edge cases, safety, and test strength>
+- **Seam Check**: <Direct callers, consumers, wrappers, persistence/recovery paths inspected>
+- **Verification Check**: <Whether tests hit the real changed path, avoided mocked decisions, and proved failure-before / pass-after for bug fixes>
+- <Observations on error handling, edge cases, safety, and maintainability>
 
 ## 3. Findings
 
+Severity mapping: `critical (P0)` / `major (P1)` block merge & release; `minor (P2)` fix or record explicit risk acceptance; `info (P3)` optional.
+
 | Severity | Location | Finding & Mechanism | Evidence Status | Blocking |
 |---|---|---|---|---|
-| `major` | `path/file.ext:10` | ... | `verified` / `unverified` | `yes` |
+| `major (P1)` | `path/file.ext:10` | ... | `verified` / `unverified` | `yes` |
 
 ## 4. Verification Commands Executed
 

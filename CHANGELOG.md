@@ -8,6 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Workflow Depth & Cross-Platform Handoff Enhancements (en / zh-CN mirrored)**:
+  - `dw-debug`: added Seam & State-Adversary Tracing (real `file:line` transitions and counterexamples), Empirical Check for performance regressions, and *Attack the Premise* before a second fix attempt.
+  - `dw-build`: added upfront file-boundary/verification declaration, seam checks on changed contracts, real-path Verification Check rules, and keeping draft reviews/scratch notes outside repository roots.
+  - `dw-review` & `templates/review.md`: added optional cross-agent Review Context Summary input, explicit Seam Check and Verification Check under Standards, `critical (P0)`..`info (P3)` severity mapping, and keeping saved reports outside source roots.
+  - `dw-ship`: added generic project-configured PR/MR default reviewer attachment with post-action `reviewers` metadata read-back, plus automated review trigger hygiene (`glab` listed alongside `gh`).
+  - `dw-handoff`: added standalone `HANDOFF.md` snapshot mode alongside existing `.dev-workflow/tasks/` ledger recovery, backed by zero-dependency cross-platform `skills/dw-handoff/scripts/handoff-snapshot.mjs` (`snapshot`, `verify`, `allocate-path`; no symlinks) and `skills/dw-handoff/references/handoff-template.md` (mirrored identically under `locales/zh-CN/`), plus `tests/contract/handoff-snapshot.test.mjs`.
+  - Synced `dw-start` playbooks (`bug-fix`, `review`, `resume`, `ship`) across `en` and `zh-CN`.
 - **Bilingual (`en` / `zh-CN`) Support**:
   - Mirrored all 8 `SKILL.md` files, 7 playbooks, `routing.md`, and 7 templates under `locales/zh-CN/`, plus `README.zh-CN.md` (with English canonical `skills/` and `templates/` left unmodified).
   - Locale-aware skill validation in `lib/skills.mjs` (`SUPPORTED_LOCALES`, `REQUIRED_SKILL_SECTIONS_BY_LOCALE`) and `scripts/validate.mjs` (relative parity, relative links, template parity, and bilingual `run-state.json` schema validation).

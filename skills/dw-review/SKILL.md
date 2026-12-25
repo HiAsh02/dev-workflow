@@ -29,6 +29,7 @@ Verify completed changes against both specification requirements (`Spec`) and en
 - Fixed comparison baseline (commit range, branch merge-base, PR diff, or working-tree diff).
 - Relevant spec, acceptance criteria, `AGENTS.md`, and repo standards (if available).
 - Safe read-only test/lint/build commands.
+- Optional **Review Context Summary** for cross-window/cross-agent reviews (goal, hard constraints, planned file scope, executed checks, and `not_run` gaps) to avoid misjudging the `Spec` axis from a bare diff.
 
 ## Capabilities
 
@@ -43,16 +44,18 @@ Verify completed changes against both specification requirements (`Spec`) and en
    - Note missing requirements, unapproved scope creep, or missing spec baseline (explicitly mark if no formal spec exists).
 3. **Axis 2 — Standards & Risk**:
    - Inspect correctness, edge cases, error handling, security/injection risks, path/permission safety, backwards compatibility, and test quality.
+   - **Seam Check**: inspect the other side of changed boundaries—direct callers, consumers, wrappers, persistence/serialization formats, and recovery paths—rather than isolated diff lines alone.
+   - **Verification Check**: verify tests actually traverse the changed call chain, assert real behavior rather than mirrored mocks, and (for bug fixes) demonstrate failure-before / pass-after.
    - For high-risk diffs, trace concrete failure or exploit paths (`file:line` + mechanism).
 4. **Verify claims empirically**: Run safe, read-only checks (`validate`, tests, build) yourself where possible rather than trusting earlier prose summaries.
 5. **Separate facts from hypotheses**:
    - Only report issues grounded in directly observed code/outputs.
    - Label any unexecuted runtime scenario explicitly as `unverified` / `not_run`.
-6. **Classify severity**: `critical`, `major`, `minor`, `info`. Any unresolved `critical` or `major` blocks release readiness (`dw-ship`).
+6. **Classify severity**: `critical` (`P0`), `major` (`P1`), `minor` (`P2`), `info` (`P3`). Any unresolved `critical`/`P0` or `major`/`P1` blocks release readiness (`dw-ship`); `minor`/`P2` requires a fix or explicit risk acceptance; `info`/`P3` is optional.
 
 ## Outputs
 
-A structured review report containing:
+A structured review report (when saving to disk is requested, write outside the source repository or into a locally ignored path so `git status` stays clean; see `templates/review.md`) containing:
 - Scope & Diff Baseline (`base..head` or working tree)
 - Spec Axis Assessment
 - Standards Axis Assessment

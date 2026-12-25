@@ -31,7 +31,7 @@ Prevent accidental commits, pushes, merges, releases, or deletions by enforcing 
 
 ## Capabilities
 
-- Operates via `git` / host VCS CLI (e.g., `gh`) when available and authorized.
+- Operates via `git` / host VCS CLI (e.g., `gh`, `glab`) when available and authorized.
 - If network, credentials, or CLI tools are unavailable, prepares a pre-ship checklist and blocks safely without simulating remote success.
 
 ## Procedure
@@ -47,7 +47,12 @@ Prevent accidental commits, pushes, merges, releases, or deletions by enforcing 
 3. **Gate on missing authorization**:
    - If any requested or implied action lacks explicit current authorization, **stop before executing it** and present a Pre-Ship Checklist detailing pending actions, exact target repo/branch, and rollback plan.
 4. **Execute strictly authorized steps**: Run only the approved actions in safe order (e.g., stage specific files -> commit -> push verified branch).
-5. **Verify actual remote outcome**: Read back the resulting commit SHA, remote ref, PR URL, or release state directly from tool output before reporting success.
+   - **PR/MR Default Reviewer & Trigger Hygiene** (driven by project `AGENTS.md` / contribution rules; never hardcode account names across repositories):
+     - When project guidelines specify a default reviewer or automated review bot, pass it via CLI flag (e.g., `--reviewer`) when creating or updating a PR/MR while preserving human reviewers (skip only if the user explicitly requests skipping automated review).
+     - Avoid unnecessary description edits or extra pushes while an automated review is actively running (prevents canceling and restarting the run).
+     - After pushing fixes for review findings—or after adding a missed reviewer / converting Draft to Ready on platforms where `update` events do not auto-trigger review—post a concise comment requesting re-review with the new commit SHA and verification summary when project policy expects it.
+     - Automated review results never replace human confirmation required for high-risk changes, migrations, or production releases.
+5. **Verify actual remote outcome**: Read back the resulting commit SHA, remote ref, PR/MR URL, release state, and (when a default reviewer applies) the actual `reviewers` list from API/CLI metadata before reporting success. Do not treat description mentions, comments, or Assignee fields as substitutes for the Reviewer field.
 
 ## Outputs
 

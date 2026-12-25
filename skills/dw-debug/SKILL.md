@@ -42,11 +42,16 @@ Find the true root cause of a failure through reproducible evidence before chang
 3. **Narrow the fault**:
    - For regressions with a known last-good SHA/version, inspect `git diff <good>..HEAD` first; use isolated `git bisect` only when safe and authorized.
    - Trace the failing data/control path to the exact `file:line` invariant violation.
-4. **Test a falsifiable hypothesis**: State why the observed state causes the failure and verify that hypothesis against code/logs before proposing or editing.
+   - **Seam & State-Adversary Tracing** (for async, concurrency, state-machine, or cross-module bugs): map transitions, external side-effect boundaries, and producer/consumer/wrapper/recovery seams at real `file:line` locations. Construct counterexample sequences for races, retries, timeouts, cancel/unmount, and partial success anchored to real call chains (no speculative ungrounded assumptions).
+4. **Test a falsifiable hypothesis**:
+   - State why the observed state causes the failure and verify that hypothesis against code/logs before proposing or editing.
+   - **Empirical Check** (for performance/optimization issues): do not conclude from a single timing run; record repeated comparable before/after distributions and rule out warm-cache or skipped-branch artifacts.
 5. **Gate on edit authorization**:
    - If the user asked only to diagnose/investigate (`READ`), report root cause, evidence, and proposed minimal fix without modifying files.
    - If `LOCAL_EDIT` fix is authorized, apply the minimal root-cause fix (not a symptom-masking catch/retry), add a regression test proving failure-before / pass-after, and re-run full affected checks.
-6. **Circuit breaker**: If two consecutive fix attempts fail to resolve the issue, halt editing, revert or isolate failed experiments safely without touching user WIP, and re-examine assumptions.
+6. **Circuit breaker & Attack the Premise**:
+   - Before a second fix attempt, explicitly question and verify the shared premise assumed by the first attempt.
+   - If two consecutive fix attempts fail to resolve the issue, halt editing, revert or isolate failed experiments safely without touching user WIP, and re-examine assumptions.
 
 ## Outputs
 

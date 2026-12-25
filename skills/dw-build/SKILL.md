@@ -43,10 +43,10 @@ Deliver small, verified, scope-faithful code changes backed by real test/build e
 
 ## Procedure
 
-1. **Inspect workspace state**: Check `git status` and read target files before editing.
+1. **Inspect workspace state & lock planned scope**: Check `git status` and read target files before editing. For non-trivial edits, declare the planned file boundary and target verification commands upfront; pause before editing outside that scope.
 2. **Select next unblocked slice**: In multi-step plans, verify all `blocked_by` dependencies are `done` with evidence.
-3. **Implement minimally**: Keep edits focused on the slice, reusing existing project helpers and preserving unrelated comments/behavior.
-4. **Verify after final edit**: Run the slice's targeted checks and broader affected checks; record exact commands, exit codes, and observed output. Unexecuted checks must be marked `not_run`.
+3. **Implement minimally at the root cause**: Keep edits focused on the slice, reusing existing project helpers and preserving unrelated comments/behavior. Avoid symptom-masking patches. Check direct callers/consumers of any changed interface, shared state, or error contract (seam check). Keep draft reviews, scratch analyses, and temporary notes outside the source repository root (or inside locally excluded paths such as `.git/info/exclude`).
+4. **Verify after final edit (Verification Check)**: Run the slice's targeted checks and broader affected checks through the real changed code path—do not mock out the decision under test or treat compile/lint alone as behavioral proof. Record exact commands, exit codes, and observed output. Unexecuted checks must be marked `not_run`.
 5. **Update local progress**: If using `.dev-workflow/tasks/<task-id>/`, update `worklog.md` and `run-state.json` atomically.
 6. **Stop at boundary**: Hand off to `dw-review` (when appropriate) or report completion. Never automatically run `dw-ship`.
 
