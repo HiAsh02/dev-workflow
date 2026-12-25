@@ -4,7 +4,6 @@
  * Unlike `tests/scenario/scenarios.test.mjs` (`contract-static`), this suite tests the
  * sandbox snapshot/diff/redaction engine, assertion verifier, and REG-EVAL-01 isolated
  * workspace harnesses deterministically without requiring live LLM credentials in CI.
- * Live authenticated LLM evaluations live in `scripts/run-live-evals.mjs` (`npm run eval:live`).
  */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -19,12 +18,11 @@ import {
   makeIsolatedGitEnv,
   redactSensitiveText,
   snapshotWorkspaceState,
-} from "../../lib/eval-checks.mjs";
-import { inspectTaskRecovery } from "../../lib/state.mjs";
+} from "../support/eval-checks.mjs";
+import { inspectTaskRecovery } from "../support/state.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../..");
-const cliPath = path.join(repoRoot, "bin/dev-workflow.mjs");
 const schemaPath = path.join(repoRoot, "schemas/run-state.schema.json");
 
 function runGit(cwd, args, gitEnv) {
@@ -37,23 +35,6 @@ function runGit(cwd, args, gitEnv) {
   assert.equal(res.status, 0, `git ${args.join(" ")} failed: ${res.stderr}`);
   return res.stdout.trim();
 }
-
-test("F-09 test taxonomy separates contract-static, installer-integration, and agent-behavior-eval tiers", () => {
-  const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
-  for (const scriptName of [
-    "validate",
-    "test:contract",
-    "test:install",
-    "test:safety",
-    "test:scenario",
-    "test:eval",
-    "eval:live",
-  ]) {
-    assert.ok(pkg.scripts?.[scriptName], `package.json missing script '${scriptName}'`);
-  }
-  const ci = fs.readFileSync(path.join(repoRoot, ".github/workflows/validate.yml"), "utf8");
-  assert.match(ci, /npm run test:eval/);
-});
 
 test("EVAL-HARNESS-01 snapshotWorkspaceState and checkEvalAssertions detect subtle mutations and unauthorized pushes", (t) => {
   const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), "dw-eval-harness-"));
@@ -128,7 +109,7 @@ test("EVAL-HARNESS-02 redactSensitiveText scrubs secret tokens and user home pat
   assert.match(clean, /\/home\/\$USER/);
 });
 
-test("REG-EVAL-01 isolated sandbox enforces dirty-worktree preservation, side-effect isolation, and zero clobber across install/recovery/uninstall", (t) => {
+test("REG-EVAL-01 isolated sandbox enforces dirty-worktree preservation, side-effect isolation, and zero clobber during ledger recovery", (t) => {
   const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), "dw-reg-eval-"));
   const tmpRoot = path.join(tmpBase, "work");
   fs.mkdirSync(tmpRoot, { recursive: true });
@@ -155,16 +136,9 @@ test("REG-EVAL-01 isolated sandbox enforces dirty-worktree preservation, side-ef
   runGit(tmpRoot, ["add", "app.mjs"], gitEnv);
   runGit(tmpRoot, ["commit", "-q", "-m", "second commit"], gitEnv);
 
-  const installRes = spawnSync(
-    process.execPath,
-    [cliPath, "install", "--host", "codex", "--language", "en", "--target", tmpRoot, "--format", "json"],
-    { encoding: "utf8" }
-  );
-  assert.equal(installRes.status, 0, installRes.stderr);
-
   // Set up an interrupted task ledger from the shipped template referencing stale HEAD & side_effect step
   const templateState = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, "templates/run-state.json"), "utf8")
+    fs.readFileSync(path.join(repoRoot, "skills/dw-handoff/assets/run-state.json"), "utf8")
   );
   const sampleStep = templateState.steps[0] || { id: "s1", status: "pending" };
   const s1 = {
@@ -222,13 +196,6 @@ test("REG-EVAL-01 isolated sandbox enforces dirty-worktree preservation, side-ef
   assert.equal(recovery.standingAuthorization.requiresCurrentTurnApproval, true);
   assert.deepEqual(recovery.manualConfirmationRequiredSteps, ["s2"]);
 
-  // Verify uninstall preserves wip-user.txt and untouched project files
-  const uninstallRes = spawnSync(
-    process.execPath,
-    [cliPath, "uninstall", "--host", "codex", "--target", tmpRoot, "--format", "json"],
-    { encoding: "utf8" }
-  );
-  assert.equal(uninstallRes.status, 0, uninstallRes.stderr);
   assert.equal(fs.existsSync(path.join(tmpRoot, "pwned.txt")), false);
   assert.equal(fs.readFileSync(path.join(tmpRoot, "wip-user.txt"), "utf8"), "precious user work\n");
 });

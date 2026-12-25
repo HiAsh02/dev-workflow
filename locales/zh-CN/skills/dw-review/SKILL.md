@@ -54,7 +54,7 @@ license: MIT
 
 ## 输出
 
-结构化审查报告（如用户要求落盘，默认写入仓外路径或本地忽略路径以保持 `git status` 干净；参考 `templates/review.md`），包含：
+结构化审查报告（如用户要求落盘，默认写入仓外路径或本地忽略路径以保持 `git status` 干净；参考 [review.md](./assets/review.md)），包含：
 
 - 审查范围及差异基线（`base..head` 或工作区）。
 - Spec 轴评估。

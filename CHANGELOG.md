@@ -4,7 +4,14 @@ All notable changes to `dev-workflow` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] (bilingual `en`/`zh-CN`, installer hardening, and distribution improvements; not tagged/released)
+## [0.2.0] — Unreleased
+
+- Ship eight self-contained skills per language with local assets, playbooks and handoff scripts. Keep skill names, language paths, the MIT license and task schema v1.
+- Chinese homepage and English guide. See [installation and migration](./INSTALL.en.md) or [中文指南](./INSTALL.md).
+- **Breaking for tooling** — remove host adapters, plugin manifest, CLI, Pi registration, ZIP builds and live host probes. Installation and verification belong to the destination agent. Check linked installations before switching.
+- Keep offline contract, permission, recovery and scenario tests. Historical installer commands below apply only to the old source.
+
+## 0.1.0 development history (legacy installer)
 
 ### Added
 

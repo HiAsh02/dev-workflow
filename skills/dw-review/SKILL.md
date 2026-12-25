@@ -55,7 +55,7 @@ Verify completed changes against both specification requirements (`Spec`) and en
 
 ## Outputs
 
-A structured review report (when saving to disk is requested, write outside the source repository or into a locally ignored path so `git status` stays clean; see `templates/review.md`) containing:
+A structured review report (when saving to disk is requested, write outside the source repository or into a locally ignored path so `git status` stays clean; see [review.md](./assets/review.md)) containing:
 - Scope & Diff Baseline (`base..head` or working tree)
 - Spec Axis Assessment
 - Standards Axis Assessment

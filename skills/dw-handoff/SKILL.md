@@ -95,3 +95,8 @@ A concise Handoff / Resume Summary containing:
 - Confirm any step retained as `done` has existing disk artifacts and matches current `HEAD` (or was re-verified after resume).
 - Confirm corrupt `run-state.json` was not silently overwritten.
 - In snapshot mode, confirm `verify` returned exit `0` for all writable targets before editing (or froze drifted targets cleanly).
+
+## Optional templates
+
+- [run-state.json](./assets/run-state.json)
+- [worklog.md](./assets/worklog.md)

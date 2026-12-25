@@ -93,3 +93,8 @@ license: MIT
 - 确认保留为 `done` 的步骤仍有磁盘产物，且与当前 HEAD 一致（或在恢复后重新完成验证）。
 - 确认损坏的 `run-state.json` 没有被默默覆盖。
 - 快照模式下，确认编辑前 `verify` 已对所有拟写目标返回退出码 `0`（或已对漂移目标执行分层冻结）。
+
+## 可选模板
+
+- [run-state.json](./assets/run-state.json)
+- [worklog.md](./assets/worklog.md)

@@ -66,3 +66,8 @@ license: MIT
 - 每个任务都必须包含非空的 `acceptance`、`commands` 和 `rollback`。
 - 确认 `blocked_by` 无环，并对共享文件和 Fixture 施加串行约束。
 - 确认没有写入虚构的外部 Issue URL 或不存在的命令。
+
+## 可选模板
+
+- [spec.md](./assets/spec.md)
+- [task.md](./assets/task.md)

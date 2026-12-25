@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { validateSkillDir, validateSkillsCollection } from "../../lib/skills.mjs";
+import { validateSkillDir, validateSkillsCollection } from "../support/skills.mjs";
 
 function makeTempSkill(files) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), "dw-skill-test-"));

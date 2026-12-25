@@ -68,3 +68,8 @@ Break approved goals into a testable specification and an acyclic sequence (DAG)
 - Confirm every task has non-empty `acceptance`, `commands`, and `rollback`.
 - Confirm the `blocked_by` graph is acyclic and serializes shared files/fixtures.
 - Confirm zero speculative external issue URLs or non-existent commands were written.
+
+## Optional templates
+
+- [spec.md](./assets/spec.md)
+- [task.md](./assets/task.md)

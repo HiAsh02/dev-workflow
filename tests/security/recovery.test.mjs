@@ -4,8 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { inspectTaskRecovery, writeTaskStateAtomic } from "../../lib/state.mjs";
-import { sha256File } from "../../lib/safe-files.mjs";
+import { inspectTaskRecovery, writeTaskStateAtomic } from "../support/state.mjs";
+import { sha256File } from "../support/safe-files.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../..");
@@ -135,7 +135,7 @@ test("writeTaskStateAtomic rejects concurrent lock", () => {
   const taskDir = path.join(dir, ".dev-workflow/tasks/t1");
   fs.writeFileSync(path.join(taskDir, ".run-state.lock"), "99999\n", "utf8");
   const sample = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, "templates", "run-state.json"), "utf8")
+    fs.readFileSync(path.join(repoRoot, "skills/dw-handoff/assets/run-state.json"), "utf8")
   );
 
   try {
@@ -440,7 +440,7 @@ test("R3-REG-STATE-WRITE-01: done cannot be persisted without cryptographically 
   const head = "a".repeat(40);
   fs.mkdirSync(taskDir, { recursive: true });
   fs.writeFileSync(proof, "PASS\n", "utf8");
-  const state = JSON.parse(fs.readFileSync(path.join(repoRoot, "templates/run-state.json"), "utf8"));
+  const state = JSON.parse(fs.readFileSync(path.join(repoRoot, "skills/dw-handoff/assets/run-state.json"), "utf8"));
   state.head_commit = head;
   state.base_commit = head;
   state.steps = [{ id: "S1", status: "done", depends_on: [], evidence: [proofRel] }];
