@@ -39,6 +39,7 @@ function checkStaleRepoNames(rootDir) {
   const errors = [];
   const checkFiles = [
     "README.md",
+    "README.en.md",
     "README.zh-CN.md",
     "AGENTS.md",
     "plugin.json",

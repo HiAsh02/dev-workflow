@@ -2,6 +2,8 @@
 
 本包是**中英文双语项目中的简体中文独立分发包**，不是完整源码仓库。包含 8 个中文 `dw-*` Skill、Playbook、`templates/` 下的 7 个中文参考模板、`plugin.json` 和发布元数据。**不包含** `bin/`、`lib/`、`docs/`，因此不能直接在本 ZIP 内执行源码仓库的 Node 安装命令。
 
+首次使用可请求「用 dw-start 只读检查当前变更」。复制时保留所有子目录。独立交接快照工具 `skills/dw-handoff/scripts/handoff-snapshot.mjs` 需要 Node.js 22 或更高版本。
+
 ## 通过解压包安装
 
 **同一个安装目标只使用一种语言。** 复制前检查目标是否已有 `dw-*` 目录；不要覆盖自己修改过的 Skill。
@@ -17,6 +19,6 @@
 
 完整源码与 CLI：https://github.com/HiAsh02/dev-workflow  
 兼容性验证：https://github.com/HiAsh02/dev-workflow/blob/main/docs/COMPATIBILITY.md  
-中文源码安装指南：https://github.com/HiAsh02/dev-workflow/blob/main/README.zh-CN.md
+中文源码安装指南：https://github.com/HiAsh02/dev-workflow/blob/main/README.md
 
 当前状态仍为 **Beta / Partial**；文件安装成功并不等于四种宿主的实时 LLM 调用都已验证。

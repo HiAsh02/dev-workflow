@@ -1,5 +1,6 @@
 # Release Readiness Checklist (`v0.1.0`)
 
+- [ ] Compare the Chinese homepage and English guide, check the legacy Chinese mirror, and inspect each ZIP and plugin install for a matching standalone README.
 - **Candidate Version**: `0.1.0` (`VERSION`, `plugin.json`, `package.json`, `CHANGELOG.md` synchronized)
 - **Repository**: `https://github.com/HiAsh02/dev-workflow` (Public; source access does not imply a stable release)
 - **Distribution Status**: Public source repository; no GitHub Release published as of 2026-11-18. `0.1.0` remains a Beta / Partial release candidate.

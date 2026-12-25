@@ -13,7 +13,7 @@
 
 ## Bilingual Language Support
 
-- **Languages**: `en` (canonical `skills/`, `templates/`, `README.md`) and `zh-CN` (`locales/zh-CN/skills/`, `locales/zh-CN/templates/`, `README.zh-CN.md`).
+- **Languages**: `en` (canonical `skills/`, `templates/`, `README.en.md`) and `zh-CN` (`locales/zh-CN/skills/`, `locales/zh-CN/templates/`, default `README.md` and its `README.zh-CN.md` mirror).
 - **Dist bundles**: `npm run pack` emits separate canonical layouts `dist/dev-workflow-<version>-en(.zip)` and `dist/dev-workflow-<version>-zh-CN(.zip)`, each placing only its selected language under `skills/`.
 - **Native Pi package note**: `package.json` `"pi": { "skills": ["./skills"] }` serves English when running `pi install <repo-root> -l` directly from the source repo; use `node bin/dev-workflow.mjs install --host pi --language zh-CN` to install Simplified Chinese into `.pi/skills/`.
 

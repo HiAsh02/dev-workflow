@@ -14,8 +14,8 @@ const repoRoot = path.resolve(__dirname, "..");
 const TOP_LEVEL_FILES = ["plugin.json", "VERSION", "LICENSE", "README.md", "CHANGELOG.md"];
 
 // Standalone releases use packaging guides, not source-only CLI documentation.
-function bundleTopSource(rootDir, rel) {
-  if (rel === "README.md") return path.join(rootDir, "packaging", "README.dist.en.md");
+function bundleTopSource(rootDir, rel, locale) {
+  if (rel === "README.md") return path.join(rootDir, "packaging", `README.dist.${locale}.md`);
   if (rel === "README.zh-CN.md") return path.join(rootDir, "packaging", "README.dist.zh-CN.md");
   return path.join(rootDir, rel);
 }
@@ -40,7 +40,7 @@ function verifySingleLocaleBundle({ rootDir, outRoot, version, locale, sumsText,
   const expectedHashes = {};
   const topFiles = locale === "zh-CN" ? [...TOP_LEVEL_FILES, "README.zh-CN.md"] : TOP_LEVEL_FILES;
   for (const rel of topFiles) {
-    const abs = bundleTopSource(rootDir, rel);
+    const abs = bundleTopSource(rootDir, rel, locale);
     if (!fs.existsSync(abs)) {
       errors.push(`[${locale}] Missing source file '${rel}'`);
     } else {
