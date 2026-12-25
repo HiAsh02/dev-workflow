@@ -71,3 +71,7 @@ For complex multi-term domains or architectural pivots, also update/create conci
 - Verify every cited file path, symbol, or existing constraint in the Design Brief was actually observed.
 - Confirm no settled user constraint was ignored or contradicted.
 - Confirm high-impact implementation does not begin prior to explicit approval.
+
+## Optional templates
+
+- [design.md](./assets/design.md)

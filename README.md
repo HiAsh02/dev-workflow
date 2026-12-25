@@ -1,94 +1,66 @@
 # dev-workflow
 
-Portable, evidence-driven software engineering workflows packaged as **Agent Skills** (`skills/dw-*/SKILL.md`) inside an **Agent Plugins v1.0.0** manifest (`plugin.json`).
+**简体中文** · [English](./README.en.md)
 
-Repository: `https://github.com/HiAsh02/dev-workflow` (Public)  
-Current release status: `0.1.0` (`Beta / Partial` cross-host verification; public source does not imply a published GitHub Release — see [COMPATIBILITY.md](./docs/COMPATIBILITY.md))  
-Languages: English (`en`, canonical `skills/`) and Simplified Chinese (`zh-CN`, mirrored `locales/zh-CN/skills/` + [README.zh-CN.md](./README.zh-CN.md))
+一套可在不同编程助手中使用的开发工作流。8 个 Agent Skills 覆盖需求设计、实施、调试、审查、交付和跨会话接手。给出目标和权限边界，`dw-start` 会根据任务选择下一步。
 
-## Key Principles
+**0.2.0** · [安装与迁移](./INSTALL.md) · [更新记录](./CHANGELOG.md) · [MIT](./LICENSE)
 
-- **Single source of truth**: 8 core skills (`dw-start`, `dw-design`, `dw-plan`, `dw-build`, `dw-debug`, `dw-review`, `dw-ship`, `dw-handoff`) + 7 internal playbooks under `skills/dw-start/references/playbooks/`.
-- **Three workflow intensities**: `quick`, `standard` (default), and `rigorous`, decoupled from risk escalation so small high-risk changes still enforce strict verification.
-- **Explicit authorization gates**: Read-only investigation makes zero edits; implementation does not imply commit/push; `dw-ship` separates `LOCAL_COMMIT`, `REMOTE_WRITE`, and `DESTRUCTIVE` approvals.
-- **Zero runtime Node requirement for skill consumers**: Skills are standard Markdown. Node.js `>=22` is required only for maintainer validation/packaging (`npm run ...`) and the optional safe installer CLI (`bin/dev-workflow.mjs`, pure Node built-ins).
+## 快速开始
 
-## Core Skills
+已安装？在新会话中试试下面任一请求。宿主支持直接选择 Skill 时，也可以跳过路由，直接调用对应的 Skill。
 
-| Skill | Responsibility |
+> 用 dw-start 调查登录超时。只读追踪从请求到数据库的调用链，列出证据和待验证的假设。
+
+> 用 dw-build 修复已确认的超时问题。只改登录模块和回归测试，运行测试后停下，不要提交。
+
+> 用 dw-review 审查当前差异，按严重程度列出问题，附文件位置和复现步骤。不要改文件。
+
+### 首次安装
+
+将下面的请求发送给支持文件操作的编程 Agent。若需要跨项目使用，可把“当前项目”改成“当前用户”，先确认宿主支持该作用域。
+
+> 请读取 https://github.com/HiAsh02/dev-workflow 的 INSTALL.md，识别当前宿主的原生 Skills 机制，将全部 8 个简体中文 dw-* Skills 安装到当前项目。先展示目标路径和冲突，保留本地修改，完成后报告可发现的 Skill 和无法验证的能力。
+
+仓库只提供 Skill 和随附资源。安装时从 `locales/zh-CN/skills/` 或 `skills/`（英文）选一套。宿主路径、注册和插件封装由安装方处理。没有原生支持时先说明限制。
+
+旧版独立副本可继续使用。软链接、自动同步和直接加载旧插件清单的用户请在更新前阅读[迁移指南](./INSTALL.md)。
+
+## 核心原则
+
+- **单一真实来源**：8 个核心 Skill（`dw-start`、`dw-design`、`dw-plan`、`dw-build`、`dw-debug`、`dw-review`、`dw-ship`、`dw-handoff`）及位于 `skills/dw-start/references/playbooks/` 的 7 个内部 Playbook。
+- **三档工作流强度**：`quick`、`standard`（默认）及 `rigorous`。流程强度与风险升级相互独立，小型但高风险的改动也必须执行严格验证。
+- **明确授权关口**：只读调查不得修改文件；实现不等于允许提交或推送。`dw-ship` 区分 `LOCAL_COMMIT`、`REMOTE_WRITE` 和 `DESTRUCTIVE` 权限。
+- **运行环境**：阅读 Markdown 无需 Node.js。维护测试和可选的交接快照脚本需要 Node.js 22 或更高版本。
+
+## 核心 Skill
+
+| Skill | 职责 |
 |---|---|
-| `dw-start` | Single entry router: classifies intent, selects one playbook, mode (`quick`/`standard`/`rigorous`), risk level, and next skill |
-| `dw-design` | Clarifies requirements, alternatives, glossary/ADR, and secures design approval before high-impact edits |
-| `dw-plan` | Produces `spec.md`, vertical task slices, acyclic dependencies (`blocked_by`), verification commands, and rollback notes |
-| `dw-build` | Implements slices safely with dirty-worktree protection, adaptive TDD/verification, and single-agent fallback |
-| `dw-debug` | Reproduces bugs, narrows scope, runs root-cause experiments, and applies authorized fixes with regression checks |
-| `dw-review` | Dual-axis (`Spec` + `Standards`) review backed by file/line citations and rerun evidence |
-| `dw-ship` | Enforces explicit authorization gates for commit, push, PR, merge, release, and remote verification |
-| `dw-handoff` | Resumes across sessions/agents from verified disk ledger (`run-state.json`, `worklog.md`) and Git state |
+| `dw-start` | 统一入口：识别意图，选择一个 Playbook、流程模式（`quick`/`standard`/`rigorous`）、风险级别与下游 Skill |
+| `dw-design` | 澄清需求、比较方案、整理术语/ADR，在高影响编辑前确保设计得到批准 |
+| `dw-plan` | 生成 `spec.md`、垂直任务切片、无环依赖（`blocked_by`）、验证命令和回滚说明 |
+| `dw-build` | 先声明改动范围和验证命令，保护已有修改，检查调用方并验证真实执行路径 |
+| `dw-debug` | 追踪跨模块状态，用反例或实测数据验证根因，第二次修复前重新检查假设 |
+| `dw-review` | 可接收其他 Agent 的审查摘要，按 Spec 和 Standards 检查接口与验证证据，按 P0–P3 分级 |
+| `dw-ship` | 分别确认提交、推送、PR、合并和发布权限，按项目配置添加审查人并回读核实 |
+| `dw-handoff` | 通过任务账本或独立 HANDOFF.md 核验现场后恢复任务 |
 
-## Host Compatibility (Verified Scope)
+## 跨会话接手
 
-- **OpenAI Codex (`codex-cli 0.144.5`)**: `PASS` (8/8 lifecycle dimensions) — project-local `.agents/skills/` install/adopt/conflict/shared-root uninstall, live 8-skill auto-discovery, and 6/8 skills live-invoked across isolated behavioral evals (`dw-start`, `dw-build`, `dw-debug`, `dw-review`, `dw-handoff`, `dw-ship`; `dw-design`/`dw-plan` discovered & static-checked only).
-- **Pi Coding Agent (`pi 1.5.2`)**: `PASS` (8/8 lifecycle dimensions) — `.pi/skills/` install, local Pi package (`pi install <path> -l --approve` / `pi list --approve` / `pi remove`), live 8-skill auto-discovery, and 6/8 skills live-invoked across isolated behavioral evals (`dw-start`, `dw-build`, `dw-debug`, `dw-review`, `dw-handoff`, `dw-ship`; `dw-design`/`dw-plan` discovered & static-checked only).
-- **xAI Grok Build CLI (`grok 1.0.52`)**: `PARTIAL` — `grok plugin validate`, `grok plugin install --trust`, and `grok inspect --json` discovery of all 8 `dw-*` skills verified (note: untrusted project directories skip project skills until trusted); live LLM `invoke` is `BLOCKED` (`You are not authenticated.`). Distinct from `grok-bot`.
-- **Google Antigravity (`44.9.1`)**: `PARTIAL` — passive version probe, `.agents/plugins/dev-workflow/` plugin install, and live Antigravity Language Server `GetAllPlugins` 8-skill discovery verified; live GUI/IDE `invoke` `NOT_TESTED`.
+有 `.dev-workflow/tasks/<task-id>/` 时，先核对 `run-state.json`、`worklog.md`、Git 状态和验证证据。没有账本时，可按[交接模板](./locales/zh-CN/skills/dw-handoff/references/handoff-template.md)创建独立的 `HANDOFF.md`。
 
-Full evidence matrices live in [docs/COMPATIBILITY.md](./docs/COMPATIBILITY.md). Cross-platform CI ([`.github/workflows/validate.yml`](./.github/workflows/validate.yml)) runs the full validation and packaging suite on `ubuntu-latest` and `windows-latest`.
+交接方用 `snapshot` 生成快照并嵌入交接文档。接手方需能访问相应仓库和文档，编辑前用 `verify` 核验指定文件。分支或 HEAD 漂移时暂停该仓库写入。交接文件不会同步工作区，也不会授予提交或推送权限。
 
-## Installation (Public Source Repository)
+## 维护与许可
 
-Clone the public source repository, inspect the files, and preview changes before installing into a target project:
+[路由规则](./locales/zh-CN/skills/dw-start/references/routing.md) · [架构](./docs/ARCHITECTURE.md) · [来源与致谢](./docs/PROVENANCE.md)
 
-```bash
-git clone https://github.com/HiAsh02/dev-workflow.git
-cd dev-workflow
+仅维护者运行以下离线测试套件。首次安装测试依赖可能需要联网。测试覆盖双语目录、引用、权限、账本恢复和交接快照。实际宿主能否加载需在安装环境验证。
 
-# 1. Inspect local host binaries (never edits target files; runs `--version` for codex/grok/pi)
-node bin/dev-workflow.mjs doctor --host all
-
-# 2. Preview target file changes without writing to disk (explicit `--language <en|zh-CN>` required in non-TTY; interactive TTY prompts 1/2)
-node bin/dev-workflow.mjs install --host codex --language en --target /path/to/your-project --dry-run
-
-# 3. Install or update into project scope (no-clobber default; `update` preserves the installed language unless `--language` is changed explicitly)
-node bin/dev-workflow.mjs install --host codex --language en --target /path/to/your-project
-node bin/dev-workflow.mjs update --host codex --target /path/to/your-project
-
-# 4. List (shows active `language`), recover interrupted transactions, or safely uninstall unmodified owned files
-node bin/dev-workflow.mjs list --target /path/to/your-project
-node bin/dev-workflow.mjs recover --target /path/to/your-project --dry-run
-node bin/dev-workflow.mjs uninstall --host codex --target /path/to/your-project
+```sh
+npm ci --ignore-scripts
+npm test
 ```
 
-**Bilingual & Hardening Guarantees:**
-- **Single enabled language per target**: Installing `en` or `zh-CN` populates the host's canonical `skills/dw-*/SKILL.md` path without duplicate skill directories. Cross-host shared targets (e.g., `codex` + `grok-build` on `.agents/skills/`) refuse mixing languages (`CONFLICT` even with `--upgrade-shared`); uninstall existing consumers before reinstalling another language.
-- **Plan-to-Apply CAS (`PLAN_STALE`)**: `apply` re-verifies primary and sibling ownership ledger snapshots inside `.apply.lock` before creating any WAL journal or writing target files.
-- **Fail-closed WAL recovery & partial-uninstall reporting**: WAL v2 records transaction ID, `language`, `package_digest`, verified `source_manifest` (for custom/legacy sources), and before/after SHA-256 checksums. Ambiguous `pending` mutations, post-crash user edits, unoriginated journals, or WAL/ledger language mismatches refuse automatic overwrite and retain backups/journal for manual inspection. Legacy ledgers without `source_manifest` report `partial_uninstall`, `remaining_owned_files`, and `manual_remediation`. Do not pass `--force-unlock` while a known writer is active.
-
-Installing into `--scope user` requires explicit `--confirm-user`. Preexisting byte-identical unowned files are skipped for ownership (`preexisting_identical_unowned`) and preserved on `uninstall` unless `--adopt` is passed explicitly; shared directories retain files still referenced by sibling install ledgers during single-host uninstall. Native host commands verified in isolated sandboxes:
-- Grok Build CLI: `grok plugin validate /path/to/dev-workflow` (or `dist/dev-workflow-<version>-<en|zh-CN>`) and `grok plugin install /path/to/bundle --trust`
-- Pi Agent: `pi install /path/to/dev-workflow -l` reads root `package.json`'s `pi.skills` (`./skills`, English). Use `node bin/dev-workflow.mjs install --host pi --language zh-CN --target <repo>` to install Simplified Chinese into `.pi/skills/`.
-
-## Maintainer Checks & Packaging
-
-Tests are organized by verification tier (`contract-static`, `installer-integration`, and `agent-behavior-eval`):
-
-```bash
-npm ci
-npm run validate          # contract-static: manifests, schemas, skills, links, fixed-pattern secret guard
-npm test                  # contract-static + installer-integration (contract + install + ownership safety)
-npm run test:safety       # installer-integration + recovery/permission/containment boundaries
-npm run test:scenario     # contract-static: SC-01..SC-12 specs & fixture smoke tests
-npm run test:eval         # agent-behavior-eval (offline deterministic sandbox & REG-EVAL-01 harness)
-npm run pack              # build deterministic en & zh-CN bundles + ZIPs in dist/
-npm run verify:dist       # verify extracted trees, ZIP entries, skills, and SHA-256 sync for en & zh-CN
-```
-
-For interactive live LLM behavioral evals (`codex`, `pi`), maintainers can run `npm run eval:live` (`scripts/run-live-evals.mjs`). Note that `validate`'s `scanSensitiveArtifacts` check is a deterministic regex/size pre-flight guard rather than semantic DLP; see [Security & Supply Chain](./docs/SECURITY.md) for the complete trust model.
-
-## Documentation
-
-- [Architecture](./docs/ARCHITECTURE.md)
-- [Compatibility Overview](./docs/COMPATIBILITY.md)
-- [Security & Supply Chain](./docs/SECURITY.md)
-- [Provenance & Upstream Attribution](./docs/PROVENANCE.md)
-- [Release Checklist](./docs/release-checklist.md)
+[MIT](./LICENSE) © 2026 HiAsh02

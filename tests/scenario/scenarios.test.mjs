@@ -2,7 +2,6 @@
  * Test Tier: contract-static (scenario specifications and static fixture contracts).
  *
  * Offline eval harness & invariant checks live in `tests/eval/behavior-eval.test.mjs` (`npm run test:eval`).
- * Real isolated host LLM evaluations live in `scripts/run-live-evals.mjs` (`npm run eval:live`).
  */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -10,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { extractRelativeLinks } from "../../lib/skills.mjs";
+import { extractRelativeLinks } from "../support/skills.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../..");

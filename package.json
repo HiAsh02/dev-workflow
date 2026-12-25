@@ -1,6 +1,6 @@
 {
   "name": "dev-workflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Portable, evidence-driven software development workflows for coding agents",
   "license": "MIT",
@@ -8,25 +8,12 @@
   "engines": {
     "node": ">=22"
   },
-  "bin": {
-    "dev-workflow": "./bin/dev-workflow.mjs"
-  },
-  "pi": {
-    "skills": [
-      "./skills"
-    ]
-  },
   "scripts": {
-    "validate": "node scripts/validate.mjs",
-    "test": "node scripts/run-tests.mjs tests/contract tests/install",
+    "test": "node scripts/run-tests.mjs tests/contract tests/security tests/scenario tests/eval",
     "test:contract": "node scripts/run-tests.mjs tests/contract",
-    "test:install": "node scripts/run-tests.mjs tests/install",
     "test:safety": "node scripts/run-tests.mjs tests/security",
     "test:scenario": "node scripts/run-tests.mjs tests/scenario",
-    "test:eval": "node scripts/run-tests.mjs tests/eval",
-    "eval:live": "node scripts/run-live-evals.mjs",
-    "pack": "node scripts/package.mjs",
-    "verify:dist": "node scripts/check-source-sync.mjs"
+    "test:eval": "node scripts/run-tests.mjs tests/eval"
   },
   "devDependencies": {
     "ajv": "^8.17.1",
