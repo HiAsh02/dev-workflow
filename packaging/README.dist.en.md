@@ -2,6 +2,8 @@
 
 This **language-specific, standalone Agent Skills / Plugin bundle** is not the full source repository. It contains eight English `dw-*` skills, their playbooks, seven optional English templates under `templates/`, `plugin.json`, and release metadata. It does **not** include `bin/`, `lib/`, or `docs/`. Do not execute source-repository CLI commands inside this ZIP.
 
+Try “Use dw-start to inspect the current changes read-only.” Preserve all subdirectories when copying. The optional standalone handoff helper `skills/dw-handoff/scripts/handoff-snapshot.mjs` requires Node.js 22 or later.
+
 ## Install from this bundle
 
 Choose **one language per destination**. Check for existing `dw-*` directories and do not overwrite user-customized skills.
@@ -17,6 +19,6 @@ The seven files under `templates/` are optional reference templates. Copy them i
 
 Full repository: https://github.com/HiAsh02/dev-workflow  
 Compatibility and test scope: https://github.com/HiAsh02/dev-workflow/blob/main/docs/COMPATIBILITY.md  
-Source installation guide: https://github.com/HiAsh02/dev-workflow/blob/main/README.md
+Source installation guide: https://github.com/HiAsh02/dev-workflow/blob/main/README.en.md
 
 Status: **Beta / Partial**. Filesystem installation does not prove live LLM invocation on every host.

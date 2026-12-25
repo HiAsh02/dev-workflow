@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Chinese-first homepage with an English guide and a backward-compatible Chinese mirror. Standalone ZIPs and source CLI plugin installations now select the guide for the requested language.
 - **Workflow Depth & Cross-Platform Handoff Enhancements (en / zh-CN mirrored)**:
   - `dw-debug`: added Seam & State-Adversary Tracing (real `file:line` transitions and counterexamples), Empirical Check for performance regressions, and *Attack the Premise* before a second fix attempt.
   - `dw-build`: added upfront file-boundary/verification declaration, seam checks on changed contracts, real-path Verification Check rules, and keeping draft reviews/scratch notes outside repository roots.

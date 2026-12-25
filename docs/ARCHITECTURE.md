@@ -26,4 +26,4 @@
 
 5. **Non-Destructive, Reproducible Tooling (`ADR-003`, `ADR-007`, `ADR-010`)**
    - Consumers need zero Node dependencies to read/use Markdown skills.
-   - Maintainer validation, packaging, and safe install CLI require Node.js `>=22`, use pure-computed install plans, `--dry-run`, realpath containment, SHA-256 ownership tracking, and no-clobber upgrade/uninstall behavior.
+   - The optional handoff snapshot helper, maintainer validation, packaging, and safe install CLI require Node.js `>=22`, use pure-computed install plans, `--dry-run`, realpath containment, SHA-256 ownership tracking, and no-clobber upgrade/uninstall behavior.

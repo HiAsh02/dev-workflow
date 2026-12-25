@@ -1,17 +1,52 @@
-# dev-workflow（简体中文）
+# dev-workflow
 
-可移植、以证据为基础的软件工程工作流。工作流以 **Agent Skills**（`skills/dw-*/SKILL.md`）形式定义，并使用符合 **Agent Plugins v1.0.0** 的 `plugin.json` 封装。
+**简体中文** · [English](./README.en.md)
 
-仓库：`https://github.com/HiAsh02/dev-workflow`（公开）。  
-当前发布状态：`0.1.0`（跨宿主验证为 `Beta / Partial`；源码已公开不代表已经发布 GitHub Release；参见 [兼容性说明](./docs/COMPATIBILITY.md)）  
-支持语言：`zh-CN`（简体中文镜像 `locales/zh-CN/`）与 `en`（原英文 canonical `skills/`，见 [README.md](./README.md)）
+一套可在不同编程助手中使用的开发工作流。8 个 Agent Skills 覆盖需求设计、实施、调试、审查、交付和跨会话接手。给出目标和权限边界，`dw-start` 会根据任务选择下一步。
+
+当前发布状态：`0.1.0`（跨宿主验证为 `Beta / Partial`；源码已公开不代表已经发布 GitHub Release；参见 [兼容性说明](./docs/COMPATIBILITY.md)）
+
+## 快速开始
+
+已安装？在新会话中试试下面任一请求。宿主支持直接选择 Skill 时，也可以跳过路由，直接调用对应的 Skill。
+
+> 用 dw-start 调查登录超时。只读追踪从请求到数据库的调用链，列出证据和待验证的假设。
+
+> 用 dw-build 修复已确认的超时问题。只改登录模块和回归测试，运行测试后停下，不要提交。
+
+> 用 dw-review 审查当前差异，按严重程度列出问题，附文件位置和复现步骤。不要改文件。
+
+### 在 Codex 项目中安装
+
+源码安装器需要 Node.js 22 或更高版本。将 `/path/to/your-project` 替换为已有项目的路径。先检查宿主和计划写入的文件。
+
+```bash
+git clone https://github.com/HiAsh02/dev-workflow.git
+cd dev-workflow
+node bin/dev-workflow.mjs doctor --host all
+node bin/dev-workflow.mjs install --host codex --language zh-CN --target /path/to/your-project --dry-run
+```
+
+确认预览后，运行以下命令写入项目的 `.agents/skills/` 并查看安装记录。英文版将 `zh-CN` 换为 `en`。
+
+```bash
+node bin/dev-workflow.mjs install --host codex --language zh-CN --target /path/to/your-project
+node bin/dev-workflow.mjs list --target /path/to/your-project
+```
+
+刷新宿主或重开会话，确认能发现下表中的 8 个 Skill。非交互安装须显式指定语言。首页默认中文，英文源文件仍在 `skills/`，中文镜像在 `locales/zh-CN/skills/`。
+
+### 使用分发包
+
+从源码运行下方维护命令生成单语言 ZIP，按包内 README 安装。复制时保留完整的 Skill 目录，包括 `references/` 和 `scripts/`。同一项目避免同时加载插件和同名本地 Skill。
 
 ## 核心原则
 
 - **单一真实来源**：8 个核心 Skill（`dw-start`、`dw-design`、`dw-plan`、`dw-build`、`dw-debug`、`dw-review`、`dw-ship`、`dw-handoff`）及位于 `skills/dw-start/references/playbooks/` 的 7 个内部 Playbook。
 - **三档工作流强度**：`quick`、`standard`（默认）及 `rigorous`。流程强度与风险升级相互独立，小型但高风险的改动也必须执行严格验证。
 - **明确授权关口**：只读调查不得修改文件；实现不等于允许提交或推送。`dw-ship` 区分 `LOCAL_COMMIT`、`REMOTE_WRITE` 和 `DESTRUCTIVE` 权限。
-- **消费 Skill 不依赖 Node 运行时**：Skill 是标准 Markdown。只有维护者执行 `npm run ...` 校验/打包或选择使用安全 CLI 安装器（`bin/dev-workflow.mjs`）时，才需要 Node.js `>=22`。
+
+- **运行环境**：阅读 Markdown 无需 Node.js。安装器、维护工具和可选的交接快照脚本需要 Node.js 22 或更高版本。
 
 ## 核心 Skill
 
@@ -20,13 +55,21 @@
 | `dw-start` | 统一入口：识别意图，选择一个 Playbook、流程模式（`quick`/`standard`/`rigorous`）、风险级别与下游 Skill |
 | `dw-design` | 澄清需求、比较方案、整理术语/ADR，在高影响编辑前确保设计得到批准 |
 | `dw-plan` | 生成 `spec.md`、垂直任务切片、无环依赖（`blocked_by`）、验证命令和回滚说明 |
-| `dw-build` | 安全实现任务切片，保护脏工作区，适配 TDD/验证，支持单 Agent 降级 |
-| `dw-debug` | 复现缺陷、缩小范围、验证根因，实施授权修复并回归验证 |
-| `dw-review` | 依据源码和重跑证据进行双轴审查（`Spec` + `Standards`） |
-| `dw-ship` | 对提交、推送、PR、合并、发布和远端核验执行明确授权关口 |
-| `dw-handoff` | 根据已核验的磁盘任务账本（`run-state.json`、`worklog.md`）和 Git 状态跨会话/Agent 恢复 |
+| `dw-build` | 先声明改动范围和验证命令，保护已有修改，检查调用方并验证真实执行路径 |
+| `dw-debug` | 追踪跨模块状态，用反例或实测数据验证根因，第二次修复前重新检查假设 |
+| `dw-review` | 可接收其他 Agent 的审查摘要，按 Spec 和 Standards 检查接口与验证证据，按 P0–P3 分级 |
+| `dw-ship` | 分别确认提交、推送、PR、合并和发布权限，按项目配置添加审查人并回读核实 |
+| `dw-handoff` | 通过任务账本或独立 HANDOFF.md 核验现场后恢复任务 |
+
+## 跨会话接手
+
+有 `.dev-workflow/tasks/<task-id>/` 时，先核对 `run-state.json`、`worklog.md`、Git 状态和验证证据。没有账本时，可按[交接模板](./locales/zh-CN/skills/dw-handoff/references/handoff-template.md)创建独立的 `HANDOFF.md`。
+
+交接方用 `snapshot` 生成快照并嵌入交接文档。接手方需能访问相应仓库和文档，编辑前用 `verify` 核验指定文件。分支或 HEAD 漂移时暂停该仓库写入。交接文件不会同步工作区，也不会授予提交或推送权限。
 
 ## 宿主兼容性（已验证范围）
+
+下列记录对应各宿主当时的测试版本，不能据此推断最新双语包已通过全部实时调用。
 
 - **OpenAI Codex（`codex-cli 0.144.5`）**：`PASS`（生命周期 8/8 维度）——已验证项目级 `.agents/skills/` 安装、接管/冲突处理、共享根卸载、8 个 Skill 的自动发现；隔离行为实验中对其中 6 个 Skill 完成真实调用（`dw-start`、`dw-build`、`dw-debug`、`dw-review`、`dw-handoff`、`dw-ship`）。`dw-design` 和 `dw-plan` 仅完成发现与静态检查。
 - **Pi Coding Agent（`pi 1.5.2`）**：`PASS`（生命周期 8/8 维度）——已验证 `.pi/skills/` 安装、本地 Pi 包（`pi install <path> -l --approve`、`pi list --approve`、`pi remove`）、8 个 Skill 自动发现，以及上述 6 个 Skill 的隔离真实调用；`dw-design` 和 `dw-plan` 仅发现与静态检查。
@@ -35,27 +78,23 @@
 
 完整证据矩阵位于 [docs/COMPATIBILITY.md](./docs/COMPATIBILITY.md)。跨平台 CI（[`.github/workflows/validate.yml`](./.github/workflows/validate.yml)）在 `ubuntu-latest` 和 `windows-latest` 上执行完整验证与打包测试。
 
-## 安装（公开源码仓库）
+## 更新、恢复与卸载
 
-直接克隆公开源码仓库，检查安装内容，并在安装到目标工程前预览：
+更新沿用已安装语言。要切换语言，显式传入 `--language en` 或 `--language zh-CN`。
 
 ```bash
-git clone https://github.com/HiAsh02/dev-workflow.git
-cd dev-workflow
-
-# 1. 查看本机宿主程序（不修改目标文件；检查 codex/grok/pi 的 --version）
-node bin/dev-workflow.mjs doctor --host all
-
-# 2. 预览目标改动，不执行写入（非交互环境必须显式传入 `--language zh-CN|en`；TTY 会双语询问 1/2）
-node bin/dev-workflow.mjs install --host codex --language zh-CN --target /path/to/your-project --dry-run
-
-# 3. 安装或升级到项目范围；默认为 no-clobber，`update` 默认沿用账本中已安装语言
-node bin/dev-workflow.mjs install --host codex --language zh-CN --target /path/to/your-project
 node bin/dev-workflow.mjs update --host codex --target /path/to/your-project
+```
 
-# 4. 列出安装（显示 `language`）、检查中断事务，或安全卸载未被修改的受管文件
-node bin/dev-workflow.mjs list --target /path/to/your-project
+安装中断时先预览恢复计划。
+
+```bash
 node bin/dev-workflow.mjs recover --target /path/to/your-project --dry-run
+```
+
+仅在确定要移除安装时执行。
+
+```bash
 node bin/dev-workflow.mjs uninstall --host codex --target /path/to/your-project
 ```
 
@@ -75,7 +114,7 @@ node bin/dev-workflow.mjs uninstall --host codex --target /path/to/your-project
 
 ```bash
 npm ci
-npm run validate          # 静态契约：manifest、schema、skills、链接、固定规则的敏感信息检查
+npm run validate          # 静态契约：manifest、schema、skills、链接
 npm test                  # 静态契约 + 安装器集成测试
 npm run test:safety       # 安装器安全、恢复、权限与路径限制
 npm run test:scenario     # SC-01..SC-12 场景契约和 fixture 冒烟测试
@@ -84,7 +123,7 @@ npm run pack              # 生成 en 与 zh-CN 双语发布目录和 ZIP（dist
 npm run verify:dist       # 校验双语目录与 ZIP 条目、Skill 结构及 SHA-256 一致性
 ```
 
-交互式真实 LLM 行为验证（`codex`、`pi`）可由维护者执行 `npm run eval:live`（`scripts/run-live-evals.mjs`）。`scanSensitiveArtifacts` 只是确定性的正则/文件大小预检查，不是具有完整语义理解的 DLP；信任模型详见 [安全与供应链](./docs/SECURITY.md)。
+交互式真实 LLM 行为验证（`codex`、`pi`）可由维护者执行 `npm run eval:live`（`scripts/run-live-evals.mjs`）。打包和分发校验中的 `scanSensitiveArtifacts` 只是确定性的正则/文件大小预检查，不是具有完整语义理解的 DLP；信任模型详见 [安全与供应链](./docs/SECURITY.md)。
 
 ## 文档
 

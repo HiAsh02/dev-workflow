@@ -80,13 +80,13 @@ test("L-08: language-specific zips unpack to unique canonical 8-skill layouts, p
         assert.match(design, /Design Brief/);
       }
       const standaloneReadme = fs.readFileSync(path.join(rootBundle, "README.md"), "utf8");
-      assert.match(standaloneReadme, /distribution bundle/i);
+      assert.match(standaloneReadme, locale === "zh-CN" ? /精简发布包/ : /distribution bundle/i);
       assert.match(standaloneReadme, /\.agents\/skills/);
       assert.doesNotMatch(standaloneReadme, /\]\(\.\/docs\//);
       assert.doesNotMatch(standaloneReadme, /^node bin\/dev-workflow\.mjs/m);
       if (locale === "zh-CN") {
         const localizedReadme = fs.readFileSync(path.join(rootBundle, "README.zh-CN.md"), "utf8");
-        assert.match(localizedReadme, /精简发布包/);
+        assert.equal(localizedReadme, standaloneReadme);
         assert.doesNotMatch(localizedReadme, /\]\(\.\/docs\//);
         assert.doesNotMatch(localizedReadme, /^node bin\/dev-workflow\.mjs/m);
       }

@@ -503,3 +503,32 @@ test("L-10: isolated HOME discovery detects all 8 skills for both en and zh-CN w
     }
   }
 });
+
+test("Chinese homepage and English guide cover the same skills and CLI examples", () => {
+  const read = (name) => fs.readFileSync(path.join(repoRoot, name), "utf8");
+  const zh = read("README.md");
+  const en = read("README.en.md");
+  assert.equal(zh, read("README.zh-CN.md"));
+  assert.ok(zh.includes("[English](./README.en.md)"));
+  assert.ok(en.includes("[简体中文](./README.md)"));
+  for (const guide of [zh, en]) {
+    const rows = [...guide.matchAll(/^\| `(dw-[a-z]+)` \|/gm)].map(m => m[1]);
+    assert.deepEqual(rows.sort(), [...CORE_SKILLS].sort());
+  }
+  const commands = s => s.match(/^node bin\/dev-workflow\.mjs .+$/gm);
+  assert.deepEqual(commands(zh.replaceAll("--language zh-CN", "--language en")), commands(en));
+});
+
+for (const language of ["en", "zh-CN"]) {
+  test(`plugin install uses the ${language} standalone guide`, (t) => {
+    const target = makeTempDir("dw-guide-");
+    t.after(() => fs.rmSync(target, { recursive: true, force: true }));
+    const result = runCli(["install", "--host", "antigravity", "--mode", "plugin",
+      "--language", language, "--target", target]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(
+      fs.readFileSync(path.join(target, ".agents/plugins/dev-workflow/README.md"), "utf8"),
+      fs.readFileSync(path.join(repoRoot, `packaging/README.dist.${language}.md`), "utf8")
+    );
+  });
+}
