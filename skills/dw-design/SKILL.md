@@ -4,7 +4,7 @@ description: >-
   Clarifies ambiguous requirements, explores existing codebase conventions,
   evaluates architectural alternatives, maintains domain glossary or ADRs when
   warranted, and secures explicit user approval before high-impact changes.
-  Use for ambiguous features, API/schema changes, or design reviews. Do not use
+  Use for ambiguous features, architectural/cross-module refactors, API/schema changes, or design reviews. Do not use
   for unambiguous small edits or read-only bug triage.
 license: MIT
 ---
@@ -18,7 +18,7 @@ Resolve design ambiguity and surface tradeoffs before implementation so high-imp
 ## When to use
 
 - Requirements have unresolved product or technical ambiguity.
-- Public interfaces, persistence formats, security boundaries, or system architecture will change.
+- Public interfaces, persistence formats, security boundaries, or system architecture will change (including cross-module or architectural refactors).
 - User explicitly asks to evaluate or propose a design.
 
 ## Do not use

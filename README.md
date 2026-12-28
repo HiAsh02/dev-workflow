@@ -25,11 +25,12 @@ flowchart TD
 
   S -->|investigate 只读分析| RO(["只读结论与证据（不改文件）"])
   S -->|feature 新功能| D["dw-design：方案设计与批准"]
+  S -.->|refactor 架构与跨模块| D
   S -->|bug-fix 缺陷排查| DBG["dw-debug：复现与根因验证"]
-  S -->|refactor 重构| B["dw-build：限定范围实现与验证"]
+  S -->|refactor 局部重构| B["dw-build：限定范围实现与验证"]
+  S -->|resume 接手| H["dw-handoff：核验账本或快照恢复"]
   S -->|review 审查| R["dw-review：Spec + Standards 双轴审查"]
   S -->|ship 交付| SH["dw-ship：分级授权提交与发布"]
-  S -->|resume 接手| H["dw-handoff：核验账本或快照恢复"]
 
   D --> P["dw-plan：拆解规格与任务 DAG"]
   P --> B
@@ -58,8 +59,8 @@ flowchart TD
 | 模式 | 适用场景 | 必要步骤 |
 | --- | --- | --- |
 | `quick` | 明确、局部、低风险的单点修改 | 读上下文、最小改动、跑针对性检查、简短报告，无需规格文档或子 Agent。 |
-| `standard` | 常规功能、多文件修复或日常重构（默认） | 明确验收条件、简要计划、增量实现、相关测试与差异审查。 |
-| `rigorous` | 架构调整、认证/权限/账单/安全、Schema 迁移、跨模块改动 | 设计批准 → `spec.md` 与任务 DAG → 隔离分支/Worktree（可用时）→ 严格验证 → 双轴审查。 |
+| `standard` | 常规功能、多文件修复或局部重构（默认） | 明确验收条件、简要计划、增量实现、相关测试与差异审查。 |
+| `rigorous` | 架构调整、跨模块重构/改动、认证/权限/账单/安全、Schema 迁移 | 设计批准 → `spec.md` 与任务 DAG → 隔离分支/Worktree（可用时）→ 严格验证 → 双轴审查。 |
 
 流程强度与风险级别相互独立：即便改动很小，只要涉及安全、凭据、权限、数据完整性或不可逆远程操作，也会标记为 `risk: high` 并执行 `rigorous` 级别的验证与批准关口。详见[路由规则](./locales/zh-CN/skills/dw-start/references/routing.md)。
 

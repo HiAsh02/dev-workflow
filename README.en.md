@@ -25,11 +25,12 @@ flowchart TD
 
   S -->|investigate| RO(["Read-only findings and evidence"])
   S -->|feature| D["dw-design: clarify design and get approval"]
+  S -.->|refactor · architectural| D
   S -->|bug-fix| DBG["dw-debug: reproduce and verify root cause"]
-  S -->|refactor| B["dw-build: scoped edits and verification"]
+  S -->|refactor · local| B["dw-build: scoped edits and verification"]
+  S -->|resume| H["dw-handoff: verify ledger or snapshot"]
   S -->|review| R["dw-review: Spec and Standards audit"]
   S -->|ship| SH["dw-ship: gated commit, push and PR"]
-  S -->|resume| H["dw-handoff: verify ledger or snapshot"]
 
   D --> P["dw-plan: spec.md and task DAG"]
   P --> B
@@ -58,8 +59,8 @@ flowchart TD
 | Mode | Trigger criteria | Required steps |
 | --- | --- | --- |
 | `quick` | Clear, localized, low-risk edit or single-file fix | Read context, minimal edit, targeted check and short evidence summary. No spec or subagent required. |
-| `standard` | Normal feature, multi-file fix or routine refactor (default) | Clarify acceptance criteria, brief plan, incremental edits, relevant tests and diff review. |
-| `rigorous` | Architecture shift, auth/billing/security/crypto, schema migration or cross-module change | Design approval → `spec.md` and task DAG → isolated branch/worktree (when available) → strict checks → dual-axis review. |
+| `standard` | Normal feature, multi-file fix or routine local refactor (default) | Clarify acceptance criteria, brief plan, incremental edits, relevant tests and diff review. |
+| `rigorous` | Architecture shift, cross-module refactor or change, auth/billing/security/crypto, schema migration | Design approval → `spec.md` and task DAG → isolated branch/worktree (when available) → strict checks → dual-axis review. |
 
 Mode and risk are decoupled: even a small change touching security, credentials, permissions, data integrity or irreversible remote state is marked `risk: high` and enforces `rigorous` verification and approval gates. See [routing rules](./skills/dw-start/references/routing.md).
 
