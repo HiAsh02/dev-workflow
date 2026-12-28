@@ -48,7 +48,7 @@ Find the true root cause of a failure through reproducible evidence before chang
    - **Empirical Check** (for performance/optimization issues): do not conclude from a single timing run; record repeated comparable before/after distributions and rule out warm-cache or skipped-branch artifacts.
 5. **Gate on edit authorization**:
    - If the user asked only to diagnose/investigate (`READ`), report root cause, evidence, and proposed minimal fix without modifying files.
-   - If `LOCAL_EDIT` fix is authorized, apply the minimal root-cause fix (not a symptom-masking catch/retry), add a regression test proving failure-before / pass-after, and re-run full affected checks.
+   - If `LOCAL_EDIT` fix is authorized: for a small, localized fix, apply the minimal root-cause fix directly (not a symptom-masking catch/retry), add a regression test proving failure-before / pass-after, and re-run full affected checks. If the fix spans multiple files, crosses modules, changes public contracts, or carries high risk, hand off implementation to `dw-build` (file-boundary declaration, dirty-worktree protection, seam checks) and run `dw-review` before delivery (in Plan/Execute hosts, write both steps explicitly into the handoff plan).
 6. **Circuit breaker & Attack the Premise**:
    - Before a second fix attempt, explicitly question and verify the shared premise assumed by the first attempt.
    - If two consecutive fix attempts fail to resolve the issue, halt editing, revert or isolate failed experiments safely without touching user WIP, and re-examine assumptions.

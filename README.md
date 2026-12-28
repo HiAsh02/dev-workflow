@@ -115,6 +115,7 @@ flowchart TD
 | [中文 Skills](./locales/zh-CN/skills) | 8 个简体中文 Skill、7 个内置 Playbook、随附模板与跨平台交接快照脚本。 |
 | [英文 Skills](./skills) | 与中文目录逐项镜像的英文源文件，保持名称、权限关口与脚本字节一致。 |
 | [状态 Schema](./schemas/run-state.schema.json) | 任务账本 `run-state.json` 的 v1 校验 Schema。 |
+| [全局指令模板](./locales/zh-CN/instructions/AGENTS.md) | 可选的纯 Markdown 全局规则模板（英文镜像见 [instructions/AGENTS.md](./instructions/AGENTS.md)），可作为全局 `AGENTS.md` / `GEMINI.md` / `CLAUDE.md` 使用，与 8 个独立 Skill 解耦。 |
 | [离线测试](./tests) | 维护者离线测试套件，覆盖双语结构、相对链接、权限边界、账本恢复与交接快照。 |
 
 维护者验证（仅需在维护本仓库时运行；首次安装测试依赖可能需要联网，实际宿主发现能力仍需在目标环境验证）：

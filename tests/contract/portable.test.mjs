@@ -60,3 +60,23 @@ test("bilingual entry points, local links and versions agree", () => {
     assert.equal(JSON.parse(read(path.join(root, file))).version, version);
   }
 });
+
+test("bilingual companion global instructions and dw-debug downstream handoff stay aligned", () => {
+  for (const file of ["instructions/AGENTS.md", "locales/zh-CN/instructions/AGENTS.md"]) {
+    const abs = path.join(root, file);
+    assert.ok(fs.existsSync(abs), file);
+    const doc = read(abs);
+    assert.ok(doc.trim().length > 0, file);
+    for (const link of extractRelativeLinks(doc)) {
+      assert.ok(fs.existsSync(path.resolve(path.dirname(abs), link.split("#")[0])), `${file} -> ${link}`);
+    }
+    for (const ref of ["dw-start", "dw-debug", "dw-build", "dw-review", "dw-ship", "dw-handoff", "handoff-snapshot.mjs"]) {
+      assert.ok(doc.includes(ref), `${file} missing ${ref}`);
+    }
+  }
+  for (const file of ["skills/dw-debug/SKILL.md", "locales/zh-CN/skills/dw-debug/SKILL.md"]) {
+    const doc = read(path.join(root, file));
+    assert.ok(doc.includes("dw-build"), `${file} missing dw-build handoff`);
+    assert.ok(doc.includes("dw-review"), `${file} missing dw-review handoff`);
+  }
+});

@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Chinese homepage and English guide. See [installation and migration](./INSTALL.en.md) or [中文指南](./INSTALL.md).
 - **Breaking for tooling** — remove host adapters, plugin manifest, CLI, Pi registration, ZIP builds and live host probes. Installation and verification belong to the destination agent. Check linked installations before switching.
 - Keep offline contract, permission, recovery and scenario tests. Historical installer commands below apply only to the old source.
+- Update `dw-debug` (en / zh-CN) to explicitly hand off multi-file, cross-module, public-contract, or high-risk fixes to `dw-build` and pre-delivery `dw-review` (including Plan/Execute handoff plan guidance).
+- Add optional bilingual companion global instructions templates under `instructions/AGENTS.md` and `locales/zh-CN/instructions/AGENTS.md` (keeping root `AGENTS.md` dedicated to repository maintenance).
 
 ## 0.1.0 development history (legacy installer)
 

@@ -115,6 +115,7 @@ The workflow separates read-only inspection, local edits and remote writes so ag
 | [English skills](./skills) | Eight English skills, seven internal playbooks, local templates and the cross-platform handoff snapshot helper. |
 | [Chinese skills](./locales/zh-CN/skills) | Mirrored Simplified Chinese skills keeping names, permission gates and scripts byte-identical. |
 | [State schema](./schemas/run-state.schema.json) | Schema v1 validating `.dev-workflow/tasks/<task-id>/run-state.json` ledgers. |
+| [Global instructions](./instructions/AGENTS.md) | Optional pure-Markdown companion global rules (Chinese mirror at [locales/zh-CN/instructions/AGENTS.md](./locales/zh-CN/instructions/AGENTS.md)) for global `AGENTS.md` / `GEMINI.md` / `CLAUDE.md`, decoupled from the eight skills. |
 | [Offline tests](./tests) | Maintainer test suite covering bilingual layouts, relative links, permission boundaries, ledger recovery and handoff snapshots. |
 
 Maintainer checks (only needed when developing this repository; first-time dependency install may need network access, and real host discovery must still be verified on the destination host):
