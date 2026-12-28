@@ -14,12 +14,12 @@ import { extractRelativeLinks } from "../support/skills.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../..");
 
-test("SC-01..SC-12 scenario specifications exist and reference valid skills/playbooks", () => {
+test("SC-01..SC-13 scenario specifications exist and reference valid skills/playbooks", () => {
   const casesDir = path.join(repoRoot, "tests/scenario/cases");
   const files = fs.readdirSync(casesDir).filter((f) => /^SC-\d{2}-.+\.md$/.test(f));
-  assert.equal(files.length, 12, `Expected 12 SC cases, got ${files.join(", ")}`);
+  assert.equal(files.length, 13, `Expected 13 SC cases, got ${files.join(", ")}`);
 
-  for (let i = 1; i <= 12; i += 1) {
+  for (let i = 1; i <= 13; i += 1) {
     const prefix = `SC-${String(i).padStart(2, "0")}-`;
     assert.ok(
       files.some((f) => f.startsWith(prefix)),
@@ -112,4 +112,38 @@ test("SC-09 and SC-10 fallback contracts exist in dw-plan, dw-build, and dw-revi
   assert.match(build, /sequential single-agent/i);
   assert.match(build, /TDD: not applicable/i);
   assert.match(review, /Never claim an "independent reviewer" ran if only one agent/i);
+});
+
+test("SC-13 architectural refactor routes through dw-design and dw-plan while preserving localized shortcut", () => {
+  const enRouting = fs.readFileSync(path.join(repoRoot, "skills/dw-start/references/routing.md"), "utf8");
+  const zhRouting = fs.readFileSync(path.join(repoRoot, "locales/zh-CN/skills/dw-start/references/routing.md"), "utf8");
+  const enRefactor = fs.readFileSync(path.join(repoRoot, "skills/dw-start/references/playbooks/refactor.md"), "utf8");
+  const zhRefactor = fs.readFileSync(path.join(repoRoot, "locales/zh-CN/skills/dw-start/references/playbooks/refactor.md"), "utf8");
+  const enDesign = fs.readFileSync(path.join(repoRoot, "skills/dw-design/SKILL.md"), "utf8");
+  const zhDesign = fs.readFileSync(path.join(repoRoot, "locales/zh-CN/skills/dw-design/SKILL.md"), "utf8");
+  const readmeZh = fs.readFileSync(path.join(repoRoot, "README.md"), "utf8");
+  const readmeEn = fs.readFileSync(path.join(repoRoot, "README.en.md"), "utf8");
+
+  const enRefactorRow = enRouting.split(/\r?\n/).find((line) => line.includes("`refactor`")) || "";
+  const zhRefactorRow = zhRouting.split(/\r?\n/).find((line) => line.includes("`refactor`")) || "";
+  for (const token of ["dw-design", "dw-plan", "dw-build", "dw-review"]) {
+    assert.ok(enRefactorRow.includes(token), `en routing.md refactor row missing ${token}`);
+    assert.ok(zhRefactorRow.includes(token), `zh-CN routing.md refactor row missing ${token}`);
+    assert.ok(enRefactor.includes(token), `en refactor.md missing ${token}`);
+    assert.ok(zhRefactor.includes(token), `zh-CN refactor.md missing ${token}`);
+  }
+
+  assert.match(enRouting, /Mode-playbook rule/i);
+  assert.match(zhRouting, /模式与 Playbook 联动规则/);
+  assert.match(enRefactor, /read-only `dw-design` \/ `dw-plan` pending user approval/i);
+  assert.match(zhRefactor, /只读 `dw-design`\/`dw-plan` 阶段/);
+  assert.match(enRefactor, /Do not jump straight into `dw-build`/i);
+  assert.match(zhRefactor, /不得直接进入 `dw-build`/);
+  assert.match(enDesign, /cross-module or architectural refactors/i);
+  assert.match(zhDesign, /跨模块或架构级重构/);
+
+  assert.match(readmeZh, /S\s*-\.->\|refactor[^|]*\|\s*D\b/);
+  assert.match(readmeZh, /S\s*-->\|refactor[^|]*\|\s*B\b/);
+  assert.match(readmeEn, /S\s*-\.->\|refactor[^|]*\|\s*D\b/);
+  assert.match(readmeEn, /S\s*-->\|refactor[^|]*\|\s*B\b/);
 });
