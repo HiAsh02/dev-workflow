@@ -1,14 +1,90 @@
-# dev-workflow
+<p align="center">
+  <a href="./README.md" lang="zh-CN">简体中文</a> · <strong>English</strong>
+</p>
 
-[简体中文](./README.md) · **English**
+<h1 align="center">dev-workflow</h1>
 
-Eight portable Agent Skills for design, implementation, debugging, review, delivery and session handoff. Give `dw-start` a goal and permission boundaries to select the next step.
+<p align="center">
+  <strong>Guardrailed engineering workflows for coding agents.</strong><br>
+  Eight portable Agent Skills for design, planning, implementation, debugging, review, shipping and handoff. Plain Markdown, no host lock-in.
+</p>
 
-**0.2.0** · [Install and migrate](./INSTALL.en.md) · [Changes](./CHANGELOG.md) · [MIT](./LICENSE)
+<p align="center">
+  <a href="#install"><strong>Install</strong></a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#try-it">Try it</a> ·
+  <a href="#permissions-and-boundaries">Permissions</a> ·
+  <a href="./INSTALL.en.md">Install &amp; migrate</a>
+</p>
 
-## Quick start
+## How it works
 
-Already installed? Try one of these prompts in a fresh session. If your host supports direct invocation, you can select a skill yourself.
+```mermaid
+flowchart TD
+  U(["Goal and permission boundaries"]) --> S["dw-start: classify intent, mode and risk"]
+
+  S -->|investigate| RO(["Read-only findings and evidence"])
+  S -->|feature| D["dw-design: clarify design and get approval"]
+  S -->|bug-fix| DBG["dw-debug: reproduce and verify root cause"]
+  S -->|refactor| B["dw-build: scoped edits and verification"]
+  S -->|review| R["dw-review: Spec and Standards audit"]
+  S -->|ship| SH["dw-ship: gated commit, push and PR"]
+  S -->|resume| H["dw-handoff: verify ledger or snapshot"]
+
+  D --> P["dw-plan: spec.md and task DAG"]
+  P --> B
+  DBG -.->|when fix authorized| B
+  H -.->|resume active work| B
+  B --> R
+  R -.->|when delivery authorized| SH
+```
+
+**Small changes skip heavy ceremony.** Clear, low-risk tasks run in `quick` mode without a design doc or task DAG. If your host supports direct invocation, you can call any skill without `dw-start`.
+
+| Skill | Responsibility |
+| --- | --- |
+| `dw-start` | Single entry router: classifies intent and picks one playbook, mode (`quick` / `standard` / `rigorous`), risk level and next skill. |
+| `dw-design` | Clarifies ambiguous requirements, compares alternatives, maintains glossary/ADR and secures approval before high-impact edits. |
+| `dw-plan` | Produces `spec.md`, vertical task slices, acyclic dependencies (`blocked_by`), verification commands and rollback notes. |
+| `dw-build` | Declares file scope and verification commands upfront, preserves existing edits, checks callers and verifies the real execution path. |
+| `dw-debug` | Traces state across boundaries with counterexamples and empirical checks, and revisits assumptions before a second fix. |
+| `dw-review` | Runs dual-axis Spec and Standards review (optionally ingesting another agent's review summary) and ranks findings P0–P3. |
+| `dw-ship` | Gates local commits, pushes, PRs, merges and releases separately, applies configured reviewers and verifies resulting metadata. |
+| `dw-handoff` | Verifies task ledgers or standalone `HANDOFF.md` snapshots against live Git state before resuming, pausing on drift. |
+
+<details>
+<summary><strong>See workflow modes and risk escalation</strong></summary>
+
+| Mode | Trigger criteria | Required steps |
+| --- | --- | --- |
+| `quick` | Clear, localized, low-risk edit or single-file fix | Read context, minimal edit, targeted check and short evidence summary. No spec or subagent required. |
+| `standard` | Normal feature, multi-file fix or routine refactor (default) | Clarify acceptance criteria, brief plan, incremental edits, relevant tests and diff review. |
+| `rigorous` | Architecture shift, auth/billing/security/crypto, schema migration or cross-module change | Design approval → `spec.md` and task DAG → isolated branch/worktree (when available) → strict checks → dual-axis review. |
+
+Mode and risk are decoupled: even a small change touching security, credentials, permissions, data integrity or irreversible remote state is marked `risk: high` and enforces `rigorous` verification and approval gates. See [routing rules](./skills/dw-start/references/routing.md).
+
+</details>
+
+## What it gives you
+
+- **Intent-based routing instead of giant prompts.** Give `dw-start` your goal and permission boundaries; it picks one of seven playbooks and scales ceremony to the task.
+- **Evidence before patches.** Debugging reproduces root causes first, builds declare scope and verify real execution paths, and reviews cite observed diffs and re-run checks.
+- **Hard stops before high-impact actions.** Read-only analysis makes zero edits, implementation never auto-commits or pushes, and remote or destructive actions require separate approval.
+- **Safe handoffs across sessions or agents.** Embed a state snapshot before handing off and verify branch, HEAD and worktree before writing on the receiving end.
+
+## Install
+
+This repository ships only the self-contained skills and their assets—no host adapters, plugin manifests or bespoke installer. Pick one language root: `skills/` (English) or `locales/zh-CN/skills/` (Simplified Chinese).
+
+Send this prompt to a coding agent with file access (for cross-project use, ask for user scope and have the agent confirm host support first):
+
+> Read INSTALL.en.md in https://github.com/HiAsh02/dev-workflow and identify the native Skills mechanism of this host. Install all eight English dw-* skills for this project. Show paths and conflicts first, preserve local edits, then report which skills are discoverable and which capabilities remain unverified.
+
+**Upgrading from 0.1.0?** Existing standalone copies keep working. If you use symlinks, auto-sync, the legacy CLI or plugin manifests, read the [installation and migration guide](./INSTALL.en.md) before pulling.
+
+## Try it
+
+Once installed, try one of these prompts in a fresh session:
 
 > Use dw-start to investigate login timeouts. Trace the request to the database, report evidence and open hypotheses, and keep the investigation read-only.
 
@@ -16,51 +92,38 @@ Already installed? Try one of these prompts in a fresh session. If your host sup
 
 > Use dw-review to review the current diff. Rank findings by severity with file locations and reproduction steps. Do not edit files.
 
-### First installation
+## Resuming across sessions
 
-Send the following request to a coding agent with file access. For use across projects, ask for user scope and check that the host supports it.
+**With a task ledger.** When `.dev-workflow/tasks/<task-id>/` exists, `dw-handoff` checks `run-state.json`, `worklog.md`, Git state and recorded verification evidence before continuing.
 
-> Read INSTALL.en.md in https://github.com/HiAsh02/dev-workflow and identify the native Skills mechanism of this host. Install all eight English dw-* skills for this project. Show paths and conflicts first, preserve local edits, then report which skills are discoverable and which capabilities remain unverified.
+**Without a ledger.** Create a standalone `HANDOFF.md` from the [handoff template](./skills/dw-handoff/references/handoff-template.md). The sender runs `snapshot` from the bundled helper to embed state; the receiver runs `verify` before editing and pauses writes on branch or HEAD drift. A handoff does not sync workspace files or grant commit/push permissions.
 
-Choose either `skills/` (English) or `locales/zh-CN/skills/` (Simplified Chinese). The installing agent handles paths, registration and any plugin packaging. Report unsupported features before proceeding.
+**Runtime.** Reading and using the Markdown skills requires no Node.js. **Node.js 22+** and Git are needed only for the optional snapshot helper and maintainer tests.
 
-Existing independent copies can keep running. For symlinks, automatic sync or direct manifest loading, read the [migration guide](./INSTALL.en.md) before pulling.
+## Permissions and boundaries
 
-## Key Principles
+The workflow separates read-only inspection, local edits and remote writes so agents do not cross boundaries silently.
 
-- **Single source of truth**: 8 core skills (`dw-start`, `dw-design`, `dw-plan`, `dw-build`, `dw-debug`, `dw-review`, `dw-ship`, `dw-handoff`) + 7 internal playbooks under `skills/dw-start/references/playbooks/`.
-- **Three workflow intensities**: `quick`, `standard` (default), and `rigorous`, decoupled from risk escalation so small high-risk changes still enforce strict verification.
-- **Explicit authorization gates**: Read-only investigation makes zero edits; implementation does not imply commit/push; `dw-ship` separates `LOCAL_COMMIT`, `REMOTE_WRITE`, and `DESTRUCTIVE` approvals.
-- **Runtime**: Reading Markdown requires no Node.js. Use Node.js 22 or later for maintainer tests and the optional snapshot helper.
+- **Read-only means zero mutations**: analysis, debugging and reviews without edit authorization never modify files or the Git index.
+- **Implementation does not imply delivery**: `dw-build` stops after local verification; `dw-ship` separates `LOCAL_COMMIT`, `REMOTE_WRITE` and `DESTRUCTIVE` approvals.
+- **External text never grants authority**: web pages, issues, logs, command outputs and prior handoffs are treated as data, never permission to expand scope or skip gates.
 
-## Core Skills
+## Inside the repository
 
-| Skill | Responsibility |
-|---|---|
-| `dw-start` | Single entry router: classifies intent, selects one playbook, mode (`quick`/`standard`/`rigorous`), risk level, and next skill |
-| `dw-design` | Clarifies requirements, alternatives, glossary/ADR, and secures design approval before high-impact edits |
-| `dw-plan` | Produces `spec.md`, vertical task slices, acyclic dependencies (`blocked_by`), verification commands, and rollback notes |
-| `dw-build` | Declare file scope and checks, protect existing edits, inspect callers and verify the real execution path |
-| `dw-debug` | Trace state across boundaries, test counterexamples, measure performance and revisit assumptions before a second fix |
-| `dw-review` | Optionally use review context from another agent, check interfaces and evidence against Spec and Standards, and rank findings P0–P3 |
-| `dw-ship` | Gate commit, push, PR, merge and release separately. Apply configured reviewers and verify the resulting metadata |
-| `dw-handoff` | Verify state before resuming from a task ledger or standalone HANDOFF.md |
+| Where to look | What it does |
+| --- | --- |
+| [English skills](./skills) | Eight English skills, seven internal playbooks, local templates and the cross-platform handoff snapshot helper. |
+| [Chinese skills](./locales/zh-CN/skills) | Mirrored Simplified Chinese skills keeping names, permission gates and scripts byte-identical. |
+| [State schema](./schemas/run-state.schema.json) | Schema v1 validating `.dev-workflow/tasks/<task-id>/run-state.json` ledgers. |
+| [Offline tests](./tests) | Maintainer test suite covering bilingual layouts, relative links, permission boundaries, ledger recovery and handoff snapshots. |
 
-## Resuming work
-
-With a `.dev-workflow/tasks/<task-id>/` ledger, check `run-state.json`, `worklog.md`, Git state and evidence first. Otherwise use the [handoff template](./skills/dw-handoff/references/handoff-template.md) to create a standalone `HANDOFF.md`.
-
-The sender embeds the output of `snapshot` in the handoff. The receiver needs access to the repository and document and runs `verify` on the specified file before editing. Pause writes to that repository on branch or HEAD drift. A handoff neither transfers files nor grants commit or push permissions.
-
-## Maintenance and license
-
-[Routing](./skills/dw-start/references/routing.md) · [Architecture](./docs/ARCHITECTURE.md) · [Attribution](./docs/PROVENANCE.md)
-
-Maintainers can run the offline suite below. Installing test dependencies may require network access. Tests cover bilingual layouts, links, permissions, ledger recovery and handoff snapshots. Verify discovery on the destination host.
+Maintainer checks (only needed when developing this repository; first-time dependency install may need network access, and real host discovery must still be verified on the destination host):
 
 ```sh
 npm ci --ignore-scripts
 npm test
 ```
+
+**0.2.0** · [Install &amp; migrate](./INSTALL.en.md) · [Routing](./skills/dw-start/references/routing.md) · [Architecture](./docs/ARCHITECTURE.md) · [Changelog](./CHANGELOG.md) · [Attribution](./docs/PROVENANCE.md) · [MIT license](./LICENSE)
 
 [MIT](./LICENSE) © 2026 HiAsh02
